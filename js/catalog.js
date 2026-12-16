@@ -33,6 +33,62 @@ function initCatalog() {
     const category = document.querySelector('#category');
     const sort = document.querySelector('#sort');
     const results = document.querySelector('#results');
+    const storageKey = 'mortyshop-favorites';
+    const favorites = new Set();
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (Array.isArray(saved)) {
+            for (const product of products) {
+                if (saved.includes(product.id)) favorites.add(product.id);
+            }
+        }
+    } catch {
+        // Избранное работает до закрытия страницы, если хранилище недоступно.
+    }
+
+    const favoriteFilter = document.createElement('button');
+    favoriteFilter.type = 'button';
+    favoriteFilter.classList.add('favorites_filter');
+    favoriteFilter.setAttribute('aria-pressed', 'false');
+    document.querySelector('#reset').before(favoriteFilter);
+
+    function updateFavoriteCount() {
+        favoriteFilter.textContent = 'Избранное (' + favorites.size + ')';
+    }
+
+    function createFavoriteButton(product) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.classList.add('favorite_button');
+        button.setAttribute('aria-label', 'Избранное: ' + product.name);
+
+        function updateButton() {
+            const active = favorites.has(product.id);
+            button.textContent = active ? '♥ В избранном' : '♡ В избранное';
+            button.setAttribute('aria-pressed', String(active));
+        }
+
+        button.addEventListener('click', () => {
+            if (favorites.has(product.id)) favorites.delete(product.id);
+            else favorites.add(product.id);
+
+            try {
+                localStorage.setItem(storageKey, JSON.stringify([...favorites]));
+            } catch {
+                // Продолжаем работать без сохранения между загрузками.
+            }
+
+            updateButton();
+            updateFavoriteCount();
+            if (favoriteFilter.getAttribute('aria-pressed') === 'true') {
+                render();
+                favoriteFilter.focus();
+            }
+        });
+        updateButton();
+        return button;
+    }
 
     for (const name of new Set(products.map(product => product.category))) {
         const option = document.createElement('option');
@@ -51,17 +107,30 @@ function initCatalog() {
         const query = search.value.trim().toLowerCase();
         const matches = products.filter(product =>
             product.name.toLowerCase().includes(query) &&
-            (!category.value || product.category === category.value)
+            (!category.value || product.category === category.value) &&
+            (favoriteFilter.getAttribute('aria-pressed') !== 'true' || favorites.has(product.id))
         );
         if (sort.value) matches.sort(comparisons[sort.value]);
 
         grid.replaceChildren();
-        for (const product of matches) grid.append(createCard(product, false));
+        for (const product of matches) {
+            const card = createCard(product, false);
+            card.append(createFavoriteButton(product));
+            grid.append(card);
+        }
         results.textContent = matches.length
             ? 'Показано ' + matches.length + ' из ' + products.length
-            : 'Ничего не найдено. Измените запрос или сбросьте фильтры.';
+            : favoriteFilter.getAttribute('aria-pressed') === 'true' && !favorites.size
+                ? 'В избранном пока нет товаров.'
+                : 'Ничего не найдено. Измените запрос или сбросьте фильтры.';
     }
 
+    updateFavoriteCount();
+    favoriteFilter.addEventListener('click', () => {
+        const active = favoriteFilter.getAttribute('aria-pressed') === 'true';
+        favoriteFilter.setAttribute('aria-pressed', String(!active));
+        render();
+    });
     search.addEventListener('input', render);
     category.addEventListener('change', render);
     sort.addEventListener('change', render);
@@ -69,6 +138,7 @@ function initCatalog() {
         search.value = '';
         category.value = '';
         sort.value = '';
+        favoriteFilter.setAttribute('aria-pressed', 'false');
         render();
         search.focus();
     });
