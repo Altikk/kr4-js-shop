@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Каталог МортиШоп: Морти на любой вкус и в любой вселенной">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог — МортиШоп</title>
+    <link rel="icon" href="images/Logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="catalog.css">
+    <script defer src="js/products.js"></script>
+    <script defer src="js/catalog.js"></script>
+</head>
+<body>
+    <div class="background">
+
+        <header class="header">
+            <div>
+                <a href="index.html">
+                    <img src="images/Logo.png" alt="МортиШоп — на главную" class="logo">
+                </a>
+            </div>
+
+            <input type="checkbox" id="menu_check" class="menu_check">
+            <label for="menu_check" class="menu_toggle" aria-label="Открыть меню">☰</label>
+
+            <nav class="header_buttons">
+                <a href="catalog.html">Каталог</a>
+                <a href="contacts.html">Контакты</a>
+            </nav>
+        </header>
+
+        <main class="catalog_page">
+            <h1>Каталог</h1>
+            <p class="catalog_lead">Выберите своего Морти. Доставка через портал — бесплатно.</p>
+
+            <div class="filters">
+                <label>Поиск по названию
+                    <input type="search" id="search" placeholder="Например, воительница">
+                </label>
+                <label>Категория
+                    <select id="category">
+                        <option value="">Все категории</option>
+                    </select>
+                </label>
+                <label>Сортировка
+                    <select id="sort">
+                        <option value="">По умолчанию</option>
+                        <option value="cheap">Сначала дешевле</option>
+                        <option value="expensive">Сначала дороже</option>
+                        <option value="az">Название от А до Я</option>
+                        <option value="za">Название от Я до А</option>
+                    </select>
+                </label>
+                <button type="button" id="reset">Сбросить</button>
+            </div>
+            <p id="results" role="status"></p>
+            <section class="catalog_grid" aria-label="Товары"></section>
+        </main>
+
+        <footer class="footer">
+            <a href="catalog.html">Каталог</a>
+            <a href="contacts.html">Контакты</a>
+            Учебный проект выполнен в рамках дисциплины "Фронтенд и бэкенд разработка"
+        </footer>
+    </div>
+</body>
+</html>
